@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLEXUS | Fraud Operations</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ECharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">💠</span> PLEXUS
+                </div>
+                <div class="subtitle">Fraud Operations</div>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="nav-item active" data-view="operations-view">
+                    <span class="nav-icon">📊</span> Dashboard
+                </li>
+                <li class="nav-item" data-view="investigator-view">
+                    <span class="nav-icon">🕵️</span> Investigator Panel
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">SI</div>
+                    <div class="user-info">
+                        <span class="user-name">Senior Inv.</span>
+                        <span class="user-role">L3 Analyst</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- View 1: Operations Dashboard -->
+            <div id="operations-view" class="view-section active">
+                <header class="view-header">
+                    <h1>Operations Overview</h1>
+                    <p>High-level threat matrix and recruitment hotspots</p>
+                </header>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-title">Active Alerts</div>
+                        <div class="metric-value warning">1,248</div>
+                        <div class="metric-trend positive">↓ 12% from yesterday</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Avg MRI Score</div>
+                        <div class="metric-value">0.42</div>
+                        <div class="metric-trend negative">↑ 0.05 from baseline</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Mule Clusters Tracking</div>
+                        <div class="metric-value">32</div>
+                        <div class="metric-trend neutral">No change</div>
+                    </div>
+                </div>
+
+                <div class="chart-container glass-panel">
+                    <h2>Recruitment Heatmap</h2>
+                    <div id="heatmap-chart" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
+
+            <!-- View 2: Investigator Panel -->
+            <div id="investigator-view" class="view-section">
+                <header class="view-header">
+                    <h1>Top 50 High-Risk Accounts</h1>
+                    <p>Accounts prioritized by Meta Risk Indicator (MRI)</p>
+                </header>
+
+                <div class="table-container glass-panel">
+                    <table id="accounts-table">
+                        <thead>
+                            <tr>
+                                <th>Account ID</th>
+                                <th>MRI Score</th>
+                                <th>Risk Level</th>
+                                <th>Velocity</th>
+                                <th>Twin Dist</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accounts-tbody">
+                            <!-- Rows rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- Overlay / Modal for Account Detail (Risk Card & Twin) -->
+        <div id="detail-modal" class="modal-overlay hidden">
+            <div class="modal-content glass-panel">
+                <button id="close-modal" class="close-btn">&times;</button>
+                
+                <header class="modal-header">
+                    <h2 id="modal-acct-title">Account Details</h2>
+                    <span id="modal-risk-badge" class="badge"></span>
+                </header>
+
+                <div class="modal-grid">
+                    <!-- Left Column: Risk Card (Sub-scores & Graph) -->
+                    <div class="risk-card panel-section">
+                        <h3>MRI Breakdown</h3>
+                        <div class="subscore-list">
+                            <div class="subscore-item">
+                                <span>Velocity (Vol/Age)</span>
+                                <div class="progress-bar-bg"><div id="score-vel" class="progress-bar fill-warning"></div></div>
+                            </div>
+                            <div class="subscore-item">
+                                <span>Isolation Forest (IF)</span>
+                                <div class="progress-bar-bg"><div id="score-if" class="progress-bar fill-danger"></div></div>
+                            </div>
+                            <div class="subscore-item">
+                                <span>VAE Anomaly</span>
+                                <div class="progress-bar-bg"><div id="score-vae" class="progress-bar fill-danger"></div></div>
+                            </div>
+                        </div>
+
+                        <h3 class="mt-4">Cluster Network</h3>
+                        <div id="cluster-chart" style="width: 100%; height: 250px;"></div>
+                    </div>
+
+                    <!-- Right Column: Twin Comparison -->
+                    <div class="twin-comparison panel-section">
+                        <h3>Behavioral Twin Comparison</h3>
+                        <p class="text-sm text-muted mb-4">Mule mimicking legitimate account behavior to evade detection.</p>
+                        
+                        <div class="twin-grid">
+                            <div class="twin-col mule-col">
+                                <h4>Suspect (Mule)</h4>
+                                <div class="stat-box">
+                                    <label>Avg Balance</label>
+                                    <span id="mule-bal"></span>
+                                </div>
+                                <div class="stat-box">
+                                    <label>Velocity Rate</label>
+                                    <span id="mule-vel"></span>
+                                </div>
+                                <div class="stat-box">
+                                    <label>Occupation</label>
+                                    <span id="mule-occ"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="twin-col legit-col">
+                                <h4>Twin (Legitimate)</h4>
+                                <div class="stat-box">
+                                    <label>Avg Balance</label>
+                                    <span id="twin-bal"></span>
+                                </div>
+                                <div class="stat-box">
+                                    <label>Velocity Rate</label>
+                                    <span id="twin-vel"></span>
+                                </div>
+                                <div class="stat-box">
+                                    <label>Occupation</label>
+                                    <span id="twin-occ"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-bar mt-4">
+                            <button class="btn btn-danger">Block Account</button>
+                            <button class="btn btn-secondary">Request Step-Up Auth</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

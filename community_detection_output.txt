@@ -1,0 +1,14 @@
+COMMUNITY DETECTION SUMMARY
+===========================
+Total Communities Detected: 32
+
+Community 5: Size 923 | Mules 22 (2.4%)
+Community 15: Size 772 | Mules 27 (3.5%)
+Community 11: Size 745 | Mules 20 (2.7%)
+Community 22: Size 626 | Mules 20 (3.2%)
+Community 3: Size 540 | Mules 16 (3.0%)
+Community 20: Size 483 | Mules 10 (2.1%)
+Community 32: Size 467 | Mules 12 (2.6%)
+Community 29: Size 445 | Mules 14 (3.1%)
+Community 30: Size 396 | Mules 6 (1.5%)
+Community 16: Size 344 | Mules 10 (2.9%)
